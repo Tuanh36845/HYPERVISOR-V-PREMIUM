@@ -1,0 +1,24 @@
+{
+  "comment": "Đây là tệp cấu hình cho Hypervisor-V. Sử dụng 'RANDOM' để tạo giá trị ngẫu nhiên.",
+  "smbios": {
+    "BaseBoardSerialNumber": "RANDOM",
+    "SystemSerialNumber": "RANDOM",
+    "SystemUUID": "RANDOM"
+  },
+  "disk": {
+    "SerialNumber": "RANDOM_ALPHANUMERIC"
+  },
+  "network": {
+    "MacAddress": "RANDOM"
+  },
+  "monitor": {
+    "SerialNumber": "RANDOM_NUMERIC",
+    "ModelName": "XV272U"
+  },
+  "crowdsource": {
+    "discordWebhookUrl": "PASTE_YOUR_WEBHOOK_URL_HERE"
+  },
+  "license": {
+    "serverUrl": "https://license-server-nvftez2ap-tuanhs-projects-7261c3a8.vercel.app/api"
+  }
+}

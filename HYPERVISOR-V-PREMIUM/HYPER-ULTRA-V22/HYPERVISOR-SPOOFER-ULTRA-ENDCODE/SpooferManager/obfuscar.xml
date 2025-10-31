@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Obfuscator>
+  <!-- Đường dẫn đầu vào và đầu ra -->
+  <Var name="InPath" value=".\bin\Release\net8.0" />
+  <Var name="OutPath" value="$(InPath)\Obfuscated" />
+
+  <!-- Đánh dấu assembly để xử lý -->
+  <Module file="$(InPath)\SpooferManager.exe" />
+
+  <!-- Cài đặt chung -->
+  <Var name="KeepPublicApi" value="false" />
+  <Var name="HidePrivateApi" value="true" />
+  <Var name="RenameProperties" value="true" />
+  <Var name="RenameEvents" value="true" />
+  <Var name="RenameFields" value="true" />
+  <Var name="SuppressIldasm" value="true" />
+
+  <!--
+  ===================================================================
+  QUY TẮC LOẠI TRỪ (EXCLUSION RULES) - CỰC KỲ QUAN TRỌNG
+  ===================================================================
+  -->
+
+  <!--
+  Lý do: Không được đổi tên các lớp và thuộc tính được sử dụng để deserialize JSON.
+  Nếu không, `JsonConvert.DeserializeObject` sẽ không tìm thấy các thuộc tính tương ứng và gây ra lỗi.
+  -->
+  <SkipType name="SpooferManager.Program/InstanceConfig" skipProperties="true" />
+  <SkipType name="SpooferManager.Program/LicenseConfig" skipProperties="true" />
+
+  <!--
+  Lý do: Không được đổi tên các cấu trúc có bố cục bộ nhớ cố định (StructLayout).
+  Việc đổi tên các trường sẽ phá vỡ "hợp đồng dữ liệu" giữa C# và C++, gây ra lỗi khi ghi/đọc từ NVRAM.
+  -->
+  <SkipType name="SpooferManager.SpoofData" skipFields="true" />
+
+  <!--
+  Lý do: Không được đổi tên các lớp và phương thức được sử dụng bởi P/Invoke.
+  Việc đổi tên các trường sẽ phá vỡ "hợp đồng dữ liệu" giữa C# và C++, gây ra lỗi khi ghi/đọc từ NVRAM.
+  -->
+  <SkipType name="SpooferManager.SpoofData" skipFields="true" />
+
+  <!--
+  Lý do: Không được đổi tên các lớp và phương thức được sử dụng bởi P/Invoke.
+  Hệ thống P/Invoke tìm kiếm các hàm theo tên chuỗi. Việc đổi tên sẽ gây ra lỗi `EntryPointNotFoundException`.
+  -->
+  <SkipType name="SpooferManager.UefiManager" />
+  <SkipType name="SpooferManager.AntiDebug" />
+  <SkipType name="SpooferManager.DriverCommunicator" />
+
+</Obfuscator>

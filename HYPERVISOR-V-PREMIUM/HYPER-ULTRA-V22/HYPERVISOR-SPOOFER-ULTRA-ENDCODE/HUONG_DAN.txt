@@ -1,0 +1,91 @@
+==================================================================
+==                                                              ==
+==      HUONG DAN SU DUNG VA QUAN LY - HYPERVISOR-V (v3.0)      ==
+==                                                              ==
+==================================================================
+
+Version du an: 3.0 (Commercial & NVRAM Architecture)
+
+### PHAN 1: TONG QUAN & KIEN TRUC
+
+**1.1. Gioi thieu:**
+Day la bo cong cu gia mao (spoofing) ID phan cung da lop phien ban thuong mai, su dung kien truc UEFI NVRAM de dat duoc muc do an toan va tang hinh cao nhat.
+
+**1.2. Kien truc moi:**
+- **SpooferManager.exe (User Mode):** Giao dien nguoi dung de kich hoat giay phep va chuan bi du lieu gia mao. Yeu cau quyen Administrator.
+- **Hypervisor.sys (Kernel/Ring 0 & Hypervisor/Ring -1):** Mot driver hop nhat, duy nhat. Khi khoi dong o Ring 0, no doc du lieu gia mao tu NVRAM va xoa dau vet. Sau do, no khoi tao lop ao hoa (Ring -1) de bat cac lenh doc ID phan cung va tiem du lieu gia mao.
+- **AdminApiServer (Backend):** Mot server Node.js rieng biet de quan ly an toan khoa Firebase.
+- **AdminTool.exe (Quan tri):** Cong cu console de quan tri vien tuong tac voi AdminApiServer.
+
+---
+
+### PHAN 2: HUONG DAN CAI DAT & BUILD
+
+**2.1. Yeu cau:**
+- Visual Studio 2022 (voi C++ va .NET 8 SDK).
+- Node.js (de chay AdminApiServer).
+- Che do "Test Signing" duoc bat trong Windows.
+
+**2.2. Quy trinh Build:**
+1.  Mo mot cua so Command Prompt voi quyen **Administrator**.
+2.  Chay file `build.bat`.
+3.  Script se tu dong bien dich tat ca cac thanh phan: `SpooferManager.exe`, `RegistrySpoofer.sys`, va `Hypervisor.sys`.
+
+---
+
+### PHAN 3: HUONG DAN BAO MAT CLIENT (OBFUSCATION)
+
+**3.1. Tai sao can lam roi ma?**
+De bao ve khoa bi mat AES (`CLIENT_SECRET_KEY`) va logic cua `SpooferManager.exe` khoi bi dich nguoc.
+
+**3.2. Huong dan:**
+1.  **Cai dat Obfuscar:**
+    - Mo du an `SpooferManager` trong Visual Studio.
+    - Mo "Package Manager Console" va chay lenh: `Install-Package Obfuscar`
+
+2.  **Thiet lap Post-Build Event:**
+    - Chuot phai vao du an `SpooferManager` -> `Properties`.
+    - Di den tab `Build Events`.
+    - Trong o "Post-build event command line", dan dong lenh sau (dieu chinh duong dan neu can):
+      `"$(USERPROFILE)\.nuget\packages\obfuscar\2.2.34\build\..\tools\Obfuscar.Console.exe" "$(ProjectDir)obfuscar.xml"`
+    - Chuyen "When the build runs" thanh `On successful build`.
+
+3.  **Build o che do Release:**
+    - Sau khi build thanh cong o che do `Release`, file `SpooferManager.exe` da duoc lam roi se nam trong thu muc `bin\Release\net8.0\Obfuscated`. Hay luon phan phoi file nay.
+
+---
+
+### PHAN 4: HUONG DAN HE THONG QUAN TRI (ADMIN)
+
+He thong quan tri gom 2 phan: API Server va Admin Tool.
+
+**4.1. Thiet lap AdminApiServer:**
+1.  **Di chuyen den thu muc:** Mo mot terminal trong thu muc `AdminApiServer`.
+2.  **Cai dat phu thuoc:** Chay lenh `npm install`.
+3.  **Them khoa Firebase:** Doi ten file `serviceAccountKey.json.example` thanh `serviceAccountKey.json` va dan noi dung khoa Firebase cua ban vao do.
+4.  **Thiet lap Mat khau:** Dat mot bien moi truong co ten `ADMIN_PASSWORD` voi mot mat khau an toan. Day la mat khau ma AdminTool se dung de xac thuc.
+5.  **Chay Server:** `node index.js`
+
+**4.2. Su dung AdminTool:**
+1.  Chay file `AdminTool.exe` da duoc build.
+2.  Nhap URL cua `AdminApiServer` (vi du: `http://localhost:3000`).
+3.  Nhap `ADMIN_PASSWORD` ma ban da thiet lap o buoc tren.
+4.  Su dung menu de tao, cam, hoac xoa cac key giay phep.
+
+---
+
+### PHAN 5: HUONG DAN SU DUNG CHO NGUOI DUNG CUOI
+
+Quy trinh gia mao da thay doi hoan toan. Khong con cac buoc "Clean" hay "Install" nhu truoc.
+
+**Luong hoat dong chinh:**
+1.  **Chay voi quyen Admin:** Luon chay `SpooferManager.exe` voi quyen Administrator.
+2.  **Kich hoat Giay phep (Lan dau):** Neu la lan dau su dung, chuong trinh se yeu cau ban nhap key giay phep.
+3.  **Chuan bi Du lieu Gia mao:**
+    - Sau khi giay phep hop le, menu chinh se hien ra.
+    - Chon tuy chon **[1] Prepare Spoofer Data (Requires Reboot)**.
+    - Chuong trinh se tao ra cac ID phan cung ngau nhien va ghi chung vao NVRAM.
+4.  **KHOI DONG LAI MAY TINH:**
+    - Day la buoc **BAT BUOC**. Khi may tinh khoi dong lai, driver se doc du lieu gia mao tu NVRAM va xoa sach dau vet.
+5.  **Gia mao da duoc ap dung:** Sau khi khoi dong lai, he thong cua ban da duoc gia mao mot cach an toan. Anti-cheat se thay cac ID moi.
+6.  De thay doi ID, chi can lap lai buoc 3 va 4.

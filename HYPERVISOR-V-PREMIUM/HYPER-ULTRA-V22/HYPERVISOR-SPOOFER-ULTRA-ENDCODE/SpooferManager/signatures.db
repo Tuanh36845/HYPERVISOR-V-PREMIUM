@@ -1,0 +1,16 @@
+{
+  "NVIDIA_555.85": {
+    "comment": "Signature for NVIDIA driver 555.85",
+    "i2cBasePattern": "48 8D 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8D 05",
+    "ripRelativeOffset": 3,
+    "controlOffsetFromBase": 1234,
+    "dataOffsetFromBase": 5678
+  },
+  "AMD_24.5.1": {
+    "comment": "Signature for AMD driver 24.5.1",
+    "i2cBasePattern": "E8 ?? ?? ?? ?? 48 8B 9C 24 ?? ?? ?? ?? 48 83 C4 20",
+    "ripRelativeOffset": 1,
+    "controlOffsetFromBase": 91011,
+    "dataOffsetFromBase": 121314
+  }
+}
